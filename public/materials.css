@@ -1,0 +1,313 @@
+.materialRow,
+.originLink,
+.materialHead,
+.materialActions,
+#origins section > div,
+.tagField,
+#suggestTags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.materialRow {
+  margin-top: 6px;
+  justify-content: space-between;
+}
+.originLink {
+  color: var(--quiet);
+  min-width: 0;
+  gap: 5px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.originLink svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.originLink span,
+#materialName {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.originLink small {
+  font-size: 12px;
+}
+.originLink:hover {
+  color: #333;
+}
+.manageNote,
+#materialClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--quiet);
+  width: 28px;
+  height: 28px;
+}
+.manageNote svg {
+  width: 18px;
+  height: 18px;
+}
+.manageNote:hover,
+#materialClose:hover {
+  background: #f5f5f5;
+  color: #333;
+}
+#managePreview {
+  margin: 0 9px 0 auto;
+}
+.tags button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#jobs .job:focus {
+  background: #fff4f5;
+  outline: none;
+}
+#materialForm {
+  width: min(460px, 100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 8px 48px #0002;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  line-height: 1.55;
+  --inset: 24px;
+}
+.materialHead {
+  padding: 22px var(--inset) 18px;
+  gap: 12px;
+}
+#materialCover {
+  width: 48px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+.materialHead div {
+  min-width: 0;
+}
+.materialHead h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+#materialName {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--quiet);
+}
+#materialClose {
+  margin-left: auto;
+  align-self: flex-start;
+  background: #f7f7f7;
+}
+#materialClose svg {
+  width: 16px;
+  height: 16px;
+}
+#materialBody,
+#deleteWarning {
+  padding: 0 var(--inset) 20px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#materialForm h3,
+#materialForm label {
+  display: block;
+  margin: 0 0 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+#origins {
+  max-height: 245px;
+  overflow: auto;
+  margin-bottom: 20px;
+  border-radius: 12px;
+  background: #f7f7f8;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+#origins section + section {
+  border-top: 1px solid #eaeaea;
+  padding-top: 10px;
+  margin-top: 10px;
+}
+#origins section > div {
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 12px;
+  color: var(--quiet);
+}
+#origins button {
+  color: #d72141;
+  white-space: nowrap;
+}
+#origins p {
+  font-weight: 500;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+#origins small {
+  display: block;
+  line-height: 1.65;
+  font-size: 12px;
+  color: var(--sub);
+  margin-top: 4px;
+}
+.tagField {
+  border: 1px solid #e4e4e4;
+  border-radius: 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+}
+.tagField:focus-within {
+  border-color: var(--red);
+}
+#tagList {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+#tagList:empty {
+  display: none;
+}
+#tagList button {
+  border-radius: 6px;
+  padding: 4px 8px;
+  max-width: 100%;
+  font-size: 13px;
+  color: #444;
+  background: #f4f4f5;
+  overflow-wrap: anywhere;
+}
+#tagList button::after {
+  content: '×';
+  margin-left: 6px;
+  color: #888;
+}
+#tagList button:hover {
+  color: var(--red);
+  background: #fff0f3;
+}
+#tagInput {
+  flex: 1 1 94px;
+  min-width: 72px;
+  height: 29px;
+  outline: none;
+  padding-left: 4px;
+}
+#tagInput::placeholder {
+  color: #aaa;
+}
+#addTag {
+  font-size: 13px;
+  color: var(--red);
+  padding: 3px;
+}
+#addTag:disabled {
+  color: #bbb;
+  cursor: default;
+}
+#suggestTags {
+  flex-wrap: wrap;
+  margin-top: 10px;
+  gap: 6px 12px;
+}
+#suggestTags button {
+  color: var(--quiet);
+  font-size: 12px;
+  padding: 2px 0;
+}
+#suggestTags button::before {
+  content: '+ ';
+  color: #999;
+}
+#suggestTags button:hover {
+  color: #333;
+}
+.materialActions {
+  border-top: 1px solid #f2f2f2;
+  justify-content: flex-end;
+  padding: 16px var(--inset);
+  gap: 10px;
+}
+.materialActions button {
+  font-weight: 500;
+  border-radius: 24px;
+  height: 38px;
+  padding: 0 19px;
+}
+#cancelMaterial {
+  background: #f5f5f5;
+}
+#saveMaterial {
+  background: var(--red);
+  color: white;
+}
+#saveMaterial:hover:not(:disabled) {
+  background: #e71836;
+}
+#saveMaterial:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#removeNote {
+  margin-right: auto;
+  padding: 0;
+  color: #d72141;
+  font-weight: 400;
+}
+#materialForm #deleteWarning h3 {
+  font-size: 16px;
+}
+#deleteWarning p {
+  line-height: 1.7;
+  color: var(--sub);
+}
+#materialError {
+  color: #b9213c;
+  padding: 0 var(--inset) 12px;
+}
+#materialNotice {
+  position: fixed;
+  left: 50%;
+  bottom: 48px;
+  transform: translateX(-50%);
+  background: #222e;
+  color: white;
+  border-radius: 12px;
+  padding: 12px 20px;
+  z-index: 10;
+  pointer-events: none;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  #materialForm {
+    --inset: 16px;
+  }
+  .materialActions button {
+    padding: 0 14px;
+  }
+  .originLink {
+    font-size: 11px;
+  }
+  .materialRow {
+    gap: 3px;
+  }
+  #managePreview {
+    margin-right: 4px;
+  }
+}

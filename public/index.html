@@ -1,0 +1,594 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>设计素材库 · 小红书</title>
+<style>
+:root{
+  font:14px/1.15 system-ui,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif;
+  color:#333; --sub:rgba(51,51,51,.8); --quiet:rgba(51,51,51,.6); --red:#ff2442;
+  --gutter:32px; --columns:5; --gap:24px; --rail:90px; --sidebar:var(--rail);
+}
+*{box-sizing:border-box}
+html{background:#fff;scroll-padding-top:166px;scrollbar-width:none;padding-left:var(--sidebar)}
+html.expanded{--sidebar:clamp(178px,14vw,240px)}
+body,button,input,h2,p,figure,form{margin:0}
+body{max-width:1728px;margin-inline:auto}
+img,svg{display:block;user-select:none;-webkit-user-drag:none}
+svg{width:24px;height:24px;flex:none;fill:currentColor}
+button,input{font:inherit;color:inherit;border:0;background:none;padding:0}
+button,a{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+[hidden]{display:none!important}
+::-webkit-scrollbar{display:none}
+.sources{
+  position:fixed;inset:0 auto 0 0;z-index:5;width:var(--sidebar);display:flex;flex-direction:column;
+  gap:8px;padding:clamp(4px,calc(50dvh - 164px),36px) 12px max(20px,env(safe-area-inset-bottom));background:#fafafa
+}
+#sourceMenu{display:contents}
+.sources [aria-current="page"]{background:rgba(0,0,0,.055)}
+.expanded .sources [aria-current="page"] span{font-weight:600}
+.sources button{
+  display:flex;align-items:center;gap:12px;position:relative;flex:0 1 48px;min-height:28px;
+  padding-left:calc(var(--rail) / 2 - 24px);
+  border-radius:999px;transition:background-color .14s
+}
+.sources svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.railIcon{display:grid;place-items:center;flex:none;width:24px;height:24px;pointer-events:none}
+.railIcon>*{grid-area:1/1;transition:opacity .18s ease,transform .18s ease}
+.railIcon img{border-radius:6px;opacity:0;transform:scale(.85)}
+[data-source="behance"] .railIcon img{padding:4px;background:#1769ff}
+#sourceMenu button:is([aria-current="page"],[data-url]:active,[data-url]:focus-visible) .railIcon svg{opacity:0;transform:scale(.85)}
+#sourceMenu button:is([aria-current="page"],[data-url]:active,[data-url]:focus-visible) .railIcon img{opacity:1;transform:scale(1)}
+#queueToggle rect{fill:transparent;transition:fill .18s ease,stroke .18s ease}
+#queueToggle path{transition:stroke .18s ease}
+#queueToggle[aria-current="page"] rect{fill:var(--red);stroke:var(--red)}
+#queueToggle[aria-current="page"] path{stroke:white}
+#railToggle{margin-top:auto;color:var(--sub)}
+#railToggle svg{stroke-width:1.7}
+#railToggle .chevron{transform-origin:15px 12px}
+html:not(.expanded) #railToggle .chevron{transform:rotate(180deg)}
+.expanded .sources span{font-size:16px;line-height:24px;font-weight:500;white-space:nowrap}
+.expanded #railToggle span{font-size:14px;font-weight:400}
+html:not(.expanded) .sources span{
+  position:absolute;top:50%;left:calc(100% + 14px);transform:translateY(-50%);
+  white-space:nowrap;color:white;padding:8px 12px;border-radius:8px;
+  background:rgba(48,48,52,.99);box-shadow:0 2px 5px #0000001a;
+  pointer-events:none;visibility:hidden;opacity:0;transition:opacity .12s
+}
+.sources button:is(:focus-visible,:active){background:rgba(0,0,0,.03)}
+.sources button:focus-visible span{visibility:visible;opacity:1}
+@media (hover:hover){
+  .sources button:hover{background:rgba(0,0,0,.03)}
+  .sources button:hover span{visibility:visible;opacity:1;transition-delay:.15s}
+}
+#railShade{display:none}
+@media (prefers-reduced-motion:no-preference){
+  html.rail-switched{transition:padding-left .18s ease-out}
+  .rail-switched .sources{transition:width .18s ease-out}
+  .rail-switched.expanded .sources span{animation:appear .14s .04s backwards}
+}
+@media (max-height:250px){
+  .sources{overflow-y:auto;gap:4px;padding-block:4px}
+}
+header{position:sticky;top:0;background:white;padding:32px 0 20px;z-index:3}
+.search{width:min(920px,100% - 2 * var(--gutter));height:56px;margin:auto;
+  padding:0 20px;background:white;display:flex;align-items:center;
+  border-radius:28px;border:.5px solid rgba(0,0,0,.2);box-shadow:0 8px 40px rgba(0,0,0,.05)}
+.search:focus-within{border-color:#999}
+.search input{flex:1;min-width:0;outline:0;line-height:24px;font-size:16px;color:rgba(0,0,0,.8)}
+.search input::-webkit-search-cancel-button{display:none}
+.search button{border-radius:50%;flex-shrink:0}
+.search img{width:32px;height:32px}
+#clearText{display:none;color:#aaa;padding:6px;margin-right:8px}
+#clearText svg{width:18px;height:18px}
+.search:focus-within #clearText,.search:hover #clearText{display:block}
+.toolbar,.filters,.stats,.switch,.tags{display:flex;align-items:center}
+.toolbar{margin:24px var(--gutter) 0;justify-content:space-between;gap:16px}
+.filters{min-width:0;gap:12px;overflow-x:auto;scrollbar-width:none;padding:4px;margin:-4px}
+.filters button{flex:none;line-height:22px;padding:7px 16px;border-radius:8px;color:var(--quiet);background:#f5f5f5}
+.filters button:hover{background:#ededed}
+.filters [aria-pressed=true]{font-weight:600;color:#333;background:#eee}
+.filters .extra::after{content:"×";margin-left:7px;color:var(--quiet);font-weight:400}
+.stats{gap:16px;flex:none}
+#count{font-size:13px;color:var(--quiet);white-space:pre;font-variant-numeric:tabular-nums}
+.switch{gap:3px;padding:3px;border-radius:10px;background:#f5f5f5}
+.switch button{width:32px;height:28px;display:grid;place-items:center;border-radius:7px;color:#999}
+.switch button:hover{color:#555}
+.switch [aria-pressed=true]{background:white;color:#333;box-shadow:0 1px 4px #0002}
+.gridicon{display:grid;width:16px;height:16px;gap:2px;grid-template-columns:repeat(3,1fr)}
+.gridicon.big{grid-template-columns:repeat(2,1fr)}
+.gridicon i{border-radius:1px;background:currentColor}
+main{padding:0 var(--gutter) 48px}
+.author,.line,.likes,.by,.source{display:flex;align-items:center}
+#gallery{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));column-gap:var(--gap);grid-auto-rows:1px;align-items:start}
+@supports (width: round(down, 1.5px, 1px)){
+  #gallery{grid-template-columns:repeat(var(--columns),round(down,(100% + var(--gap)) / var(--columns) - var(--gap),1px))}
+}
+#gallery.large{--columns:3}
+article{min-width:0;padding-bottom:12px}
+.preview{position:relative;display:block;border-radius:16px;overflow:hidden;background:#f7f7f7;isolation:isolate}
+.preview:after{content:"";position:absolute;inset:0;border:1px solid rgba(0,0,0,.08);border-radius:inherit;transition:background .2s}
+.preview:hover:after{background:rgba(0,0,0,.08)}
+.preview img{width:100%;height:auto;object-fit:cover}
+.preview.tall{aspect-ratio:3/4}
+.preview.tall img{height:100%}
+.footer{padding:12px;container-type:inline-size}
+h2{font:500 14px/1.4 system-ui,"Apple Color Emoji","Segoe UI Emoji",sans-serif;margin-bottom:8px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;color:#333}
+.line{justify-content:space-between;color:var(--sub);font-size:12px;line-height:1.15}
+.author{min-width:0;margin-right:12px}
+.author img{object-fit:cover;flex:none;border:1px solid rgba(0,0,0,.02);border-radius:50%;width:24px;height:24px;margin-right:6px}
+.author>div,.name{min-width:0}
+.name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.author:hover .name,h2 a:hover{color:#111}
+.date{margin-top:4px;color:var(--quiet)}
+.date:empty{display:none}
+.tags{flex-wrap:wrap;gap:5px 6px;margin-top:10px}
+.tags button{border-radius:5px;padding:3px 7px;color:#666;background:#f5f5f5;font-size:12px;line-height:17px;white-space:nowrap}
+.tags button:hover{background:#ebebeb;color:#333}
+.tags [aria-pressed=true]{background:#fff0f3;color:#d72141}
+@container (max-width:210px){
+  .tags{gap:4px}
+  .tags button{font-size:11px;padding-inline:5px}
+}
+.likes{gap:2px;padding:4px 0;white-space:nowrap}
+.likes svg{width:16px;height:16px}
+.likes:hover,.likes[aria-pressed=true]{color:var(--red)}
+.likes[aria-pressed=true] svg{display:none}
+.likes[aria-pressed=true]::before{content:"♥";font:18px/16px system-ui}
+#empty{text-align:center;padding:15vh 0;color:#888}
+#reset{color:var(--red);margin-top:16px;padding:8px 16px;font-weight:500}
+body:has(dialog[open]){overflow:hidden}
+dialog{border:0;padding:0;margin:0;background:none;color:inherit;position:fixed;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;overflow:hidden}
+dialog[open]{display:grid;place-items:center}
+dialog::backdrop{background:rgba(0,0,0,.25)}
+.panel{--panel-width:440px;--height:min(calc(100dvh - 64px),1120px);
+  display:flex;height:var(--height);overflow:hidden;border-radius:20px;background:#fff;
+  box-shadow:0 8px 64px rgba(0,0,0,.04),0 1px 4px rgba(0,0,0,.02)}
+#stage{position:relative;height:100%;width:min(calc(var(--height) * var(--ratio,.75)),calc(100vw - 128px - var(--panel-width)));background:rgba(0,0,0,.03)}
+#full{display:block;width:100%;height:100%;object-fit:contain;cursor:zoom-in;touch-action:pan-y pinch-zoom}
+.close,.nav span,#counter{border-radius:32px;background:rgba(64,64,64,.25);color:#fff;backdrop-filter:blur(16px);display:grid;place-items:center}
+.close{position:absolute;top:32px;left:32px;width:40px;height:40px;z-index:3}
+.close:hover,.nav span:hover{background:rgba(64,64,64,.45)}
+.close svg{width:20px;height:20px}
+.nav{position:absolute;top:50%;transform:translateY(-50%);padding:16px}
+.nav span{width:28px;height:28px}
+.nav svg{width:16px;height:16px}
+#prev{left:0}
+#next{right:0}
+#next svg{transform:rotate(180deg)}
+#counter{position:absolute;right:16px;top:16px;padding:4px 8px;font-size:12px;line-height:16px;font-weight:500;pointer-events:none}
+.nav,#counter{opacity:0;transition:opacity .15s}
+#stage:hover .nav:not(:disabled),#stage:hover #counter,.nav:focus-visible{opacity:1}
+.nav:disabled{pointer-events:none}
+.dots{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;filter:drop-shadow(0 1px 5px #0003)}
+.dots button{display:grid;place-items:center;width:12px;height:24px}
+.dots button:after{content:"";border-radius:50%;width:6px;height:6px;background:#ffffff99}
+.dots [aria-current=true]:after{background:#fff}
+.info{width:var(--panel-width);flex:none;border-left:1px solid #f2f2f2;display:flex;flex-direction:column;min-height:0}
+.by{padding:24px;justify-content:space-between}
+.by .author{font-size:16px;line-height:40px;color:var(--sub)}
+.by .author img{width:40px;height:40px;margin-right:12px;border:1px solid #0001}
+.source{justify-content:center;flex:none;height:40px;width:96px;border:1px solid var(--red);color:var(--red);font-size:15px;font-weight:600;border-radius:24px}
+.source:hover{background:#fff5f6}
+.film{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:12px;overflow:auto;padding:4px 24px 24px;scrollbar-width:thin;scrollbar-color:#eee transparent}
+.film:not(:has(:nth-child(5))){grid-template-columns:repeat(2,minmax(0,1fr))}
+.film button{overflow:hidden;background:#f7f7f7;border-radius:9px;aspect-ratio:3/4}
+.film img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.film button:hover img,.film [aria-current=true] img{opacity:1}
+.film [aria-current=true]{outline:2px solid var(--red);outline-offset:2px}
+.film button.landscape{aspect-ratio:4/3}
+.panel.single :is(.film,.nav,.dots,#counter){display:none}
+@media(min-width:771px){
+  .panel.single{height:auto;flex-direction:column;--image-height:calc(var(--height) - 76px)}
+  .single #stage{height:auto;aspect-ratio:var(--ratio);width:min(calc(var(--image-height) * var(--ratio)),100vw - 128px)}
+  .single .info{width:100%;border-left:0}
+  .single .by{padding:18px 24px}
+}
+#lightbox{overflow:clip;cursor:zoom-out;touch-action:none;user-select:none;overscroll-behavior:contain}
+#lightbox::backdrop{backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#lightbox .close{backdrop-filter:blur(20px)}
+#photo{position:absolute;top:calc(50% - 32px);left:50%;max-width:none;max-height:none;touch-action:none;transform-origin:center}
+#photo.moving{cursor:grabbing}
+#photo.turn{transition:transform .1s linear}
+.tools{
+  position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;padding:8px 16px;border-radius:24px;cursor:default;
+  background:rgba(48,48,52,.5);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  color:rgba(255,255,255,.84);font:400 14px/22px system-ui;white-space:nowrap
+}
+.tools button,.tools a{display:grid;position:relative;place-items:center;width:32px;height:32px;color:white;border-radius:4px}
+.tools button:disabled{opacity:.5;cursor:not-allowed}
+.tools button:enabled:hover,.tools a:hover{background:#ffffff26}
+.tools .page svg{width:20px;height:20px}
+.tools svg[fill="none"]{fill:none}
+.tools output{padding:0 8px;text-align:center}
+.tools .rule{height:32px;width:1px;margin:0 28px;background:#ffffff36}
+#position{min-width:38px}
+#percent{min-width:52px}
+#actual,#saveImage{margin-left:20px}
+#actual[aria-label="原始尺寸"] svg:last-child,#actual[aria-label="适应页面"] svg:first-child{display:none}
+@media (hover:hover){
+  .tools [aria-label]:hover::after{
+    content:attr(aria-label);position:absolute;bottom:calc(100% + 14px);left:50%;transform:translateX(-50%);
+    padding:7px 10px;border-radius:8px;background:#000d;font:500 12px/1.15 system-ui;color:white;
+    pointer-events:none
+  }
+}
+@media (max-width:540px){
+  #position{min-width:28px}
+  .tools{padding:6px 8px;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px}
+  .tools .rule{margin:0 6px;height:24px}
+  #actual,#saveImage{margin-left:4px}
+  .tools output{padding:0 3px}
+  #percent{min-width:43px}
+  .tools button,.tools a{width:clamp(26px,8vw,34px);height:34px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #lightbox[open],#lightbox[open]::backdrop{animation:appear .18s ease-out}
+  @keyframes appear{from{opacity:0}to{opacity:1}}
+}
+@media (max-width:1439px){
+  :root{--gutter:24px;--rail:80px}
+  .search{width:calc(100% - 202px)}
+}
+@media (max-width:1199px){
+  :root.expanded{--columns:4}
+  .search{width:calc(100% - 48px)}
+  .panel{--panel-width:360px}
+}
+@media (max-width:1059px){
+  :root{--columns:4;--rail:68px}
+  .filters{gap:8px}
+  .filters button{padding-inline:12px}
+  .stats{gap:10px}
+  #gallery.large{--columns:2}
+  .panel{--panel-width:320px}
+  .film{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:939px){
+  :root.expanded{--columns:3}
+  #count{position:absolute;overflow:hidden;width:1px;height:1px;clip-path:inset(50%)}
+  .panel{--panel-width:280px}
+  .by{padding:20px 15px}
+  .by .author{font-size:14px}
+  .by .author img{margin-right:7px}
+  .film{padding-inline:15px}
+  .close{left:12px;top:12px}
+  #stage{width:min(calc(var(--height) * var(--ratio,.75)),calc(100vw - 64px - var(--panel-width)))}
+}
+@media (max-width:770px){
+  :root{--columns:3;--gap:16px;--gutter:16px;--rail:52px}
+  html.expanded{padding-left:var(--rail);--sidebar:190px}
+  .expanded #railShade{display:block;position:fixed;inset:0;z-index:4;background:#0003;touch-action:none}
+  .sources{padding:19px 4px max(14px,env(safe-area-inset-bottom))}
+  .sources button{flex-basis:44px;padding-left:10px}
+  html:not(.expanded) .sources span{left:calc(100% + 8px)}
+  .expanded .sources{box-shadow:5px 0 26px #0001}
+  .expanded .sources button{padding-left:16px}
+  html{scroll-padding-top:128px}
+  header{padding:18px 0 14px}
+  .toolbar{margin-top:14px;gap:9px}
+  .filters{gap:7px}
+  .filters button{font-size:13px;line-height:20px;padding:6px 12px}
+  .switch button{width:27px;height:26px}
+  .search{width:calc(100% - 32px);height:46px;padding-inline:16px 10px}
+  .search img{width:30px;height:30px}
+  .panel{flex-direction:column-reverse;width:min(100vw,540px);height:min(100dvh,880px);border-radius:0}
+  .info{width:100%;border:none}
+  .by{padding:10px 15px 10px 57px;height:60px}
+  .by .author img{width:32px;height:32px}
+  .source{height:34px;width:82px;font-size:13px}
+  .close{top:max(13px,50dvh - 427px);left:max(12px,50vw - 258px);width:34px;height:34px}
+  #stage{width:100%;height:calc(100% - 60px)}
+  .film{display:none}
+  .dots{background:#0003;border-radius:14px;padding:0 5px;bottom:max(15px,env(safe-area-inset-bottom))}
+  #counter{opacity:1;top:12px;right:12px}
+}
+@media (max-width:600px){
+  :root,:root.expanded{--columns:2;--gap:11px;--gutter:12px}
+  #gallery.large{--columns:1}
+  .tags{gap:4px;margin-top:8px}
+  .tags button{padding:2px 5px;font-size:11px}
+  .preview{border-radius:12px}
+  .footer{padding:9px 5px}
+  .line{font-size:11px}
+  .author{margin-right:5px}
+  .author img{width:21px;height:21px;margin-right:5px}
+  .likes svg{width:14px;height:14px}
+  .nav{padding:10px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="/tasks.css">
+<link rel="stylesheet" href="/materials.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+<symbol id="like_b" viewBox="0 0 24 24"><path fill="currentColor" d="M3.83 4.803A6.25 6.25 0 0 1 8.233 3c1.36 0 2.68.436 3.767 1.253A6.26 6.26 0 0 1 15.767 3a6.25 6.25 0 0 1 4.404 1.803 6.127 6.127 0 0 1 0 8.734l-7.123 7.034a1.494 1.494 0 0 1-2.096 0l-7.128-7.04a6.125 6.125 0 0 1 .006-8.728m1.26 7.446L12 19.074l6.906-6.82a4.323 4.323 0 0 0 0-6.168 4.45 4.45 0 0 0-3.139-1.284 4.45 4.45 0 0 0-3.135 1.28.9.9 0 0 1-1.262 0 4.46 4.46 0 0 0-3.137-1.28 4.45 4.45 0 0 0-3.139 1.284 4.32 4.32 0 0 0-.005 6.163"></path></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="close" viewBox="0 0 24 24"><path d="M19.23 4.772a.92.92 0 0 1 0 1.301l-5.928 5.928 5.926 5.925a.92.92 0 0 1-1.302 1.302l-5.925-5.926-5.928 5.929a.92.92 0 0 1-1.214.076l-.087-.076a.92.92 0 0 1 0-1.302l5.928-5.928-5.93-5.93a.92.92 0 0 1 1.3-1.301l5.931 5.93 5.928-5.928a.92.92 0 0 1 1.215-.077z"/></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="arrow_left" viewBox="0 0 20 20"><path fill="currentColor" d="M12.27 2.705a.783.783 0 0 1 .034 1.072L6.84 9.867a.2.2 0 0 0 0 .267l5.463 6.089a.783.783 0 0 1-.033 1.072.704.704 0 0 1-1.026-.035L5.196 10.52a.783.783 0 0 1 0-1.038l6.049-6.741a.704.704 0 0 1 1.026-.035"/></symbol>
+<symbol xmlns="http://www.w3.org/2000/svg" id="close_b" viewBox="0 0 16 16"><path fill="#fff" fill-opacity=".84" d="M12.82 3.181c.24.24.24.628 0 .868L8.868 8l3.95 3.95a.614.614 0 0 1-.867.867L8 8.868 4.049 12.82a.613.613 0 0 1-.81.051l-.058-.05a.613.613 0 0 1 0-.868L7.133 8 3.18 4.047a.613.613 0 1 1 .867-.867l3.954 3.953 3.952-3.952a.614.614 0 0 1 .81-.05z"/></symbol>
+</svg>
+<div id="railShade" aria-hidden="true"></div>
+<nav class="sources" aria-label="设计来源">
+  <div id="sourceMenu">
+    <button type="button" data-source="xhs" aria-controls="gallery" aria-label="小红书" aria-current="page">
+      <i class="railIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 6.05c-2.1-1.34-4.94-1.78-7.45-1.3A2.1 2.1 0 0 0 2.8 6.83v10.23c0 .91.85 1.55 1.74 1.39 2.62-.46 5.32.02 7.46 1.26 2.14-1.24 4.84-1.72 7.46-1.26.89.16 1.74-.48 1.74-1.39V6.83a2.1 2.1 0 0 0-1.75-2.08c-2.51-.48-5.35-.04-7.45 1.3Zm0 0v13.48"/>
+          <path d="M15.85 4.98v5.34l1.53-1.19 1.52 1.19V4.93" stroke-width="1.5"/>
+        </svg>
+        <img alt="" width="24" height="24" src="data:image/png;base64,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">
+      </i>
+      <span>小红书</span>
+    </button>
+    <button type="button" data-source="dribbble" aria-controls="gallery" aria-label="Dribbble">
+      <i class="railIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="8.85"/>
+          <path d="M8.55 3.97c3.3 4.06 6.14 9.55 7.47 15.79M3.3 10.59C8.97 10.86 15.42 9.51 18.37 6M5.95 18.44c2.62-4.37 7.74-7.1 14.78-5.22"/>
+        </svg>
+        <img alt="" width="24" height="24" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAY1BMVEVHcEz/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+f/q+e4UJq3T5n/rOi7VJ38p+T5ouDHY6vrkdHWdrrNa7G/WaLcfcHDXqbvltbjhsjmi8z1ndv/rOc+eI0rAAAADnRSTlMAbo7a6PcUECa6OMejSkqoFQAAAARWSURBVFjDrVfbgqMgDK3adqbtDhcVFLz+/1duQgDB2unshYfdTmticnJyEk6n43O9F+WtOl8Yu5yrW1ncr6c/ONev8nFm2Tk/yq+f+vgsHhd2cC6P4vMn5mXFXh1Zle9cfBS5+Srlmn1RFR/f2d9vqSlrWncaBp/jud1f2xcROcnacep6NRgzqL6bxpZFH+fiVfhlwE42ulM1F/HwWnW6CS4u5WEa11/RfO5rMMqOEHU/Rxe/rq/tJdNg7q04r2s0dn+DCx0SefbwEezbLpjzwc4azmT7gSISddcGD/ssSo/9qPyr4Zhuke6wVtuBvlSjL2u5w9/jpweB5sa9UYhhorRX8DEpdCEG7ZHManH39ZsNPmPsMnfGueD94mOWsrUGgzOzr2bChw/ij9TOXo1InLEzLu3wRgcv+dfk87bBUNADI8Yf3gkuXDWEmQI3G1s7gIaRPMQkPivCX6F9xBn54BCpbUN/OnsXIz1TfeYV6PDnvkloz5beFc9SffH19YD/dlklfAAaKaMWmfUvsAI9QBZaka8F46x1GgIh0PTwgxnlTgFc3ICDNT4bOcInCNSh4lC4PtyTMz7Yt3LngVHmNd/wtJjE7J57IKO/LjEAaDo7NjJxAp/bPlAb6hvA9iFcvgKEDgHXdKa3emkbenu7aNvTL0BsXx858YhCGTJgnaOub1wDGoKnVyb2NQAZONlCdQUVAnIgFjsO9EEGRCIlPDjuNlysQC54PhdEwhqjAiEaQvdHIRF86AAGYWKFXb41FazwEEzIUCwBtBHEzaOUGdXNLRuhjXzQbKUc+ORBuAUIRE+ws2YBDXEY2EkvJMn4O7yANSjUDZaM/K23UxWKKKzcaid3HzBF3qFOq0GpfuChkNVpw3CSr0cSNRpPsA0oni6hML6yh+ZzIEOC7uBocTnRE+a1A9lMKsq0iP8JQ7x650BiG4a6GoB1nmeQ6cRBTIEfOQgqD/4x7YZUGokQU/geRE0qX6vJurTX2A0RxIMybmdyKsAVDDUsZCCjtGIr445IOykglYdg5ZLCFInEbhmV1wN7VAEwWx1MJCPrRuW1zJopz4FEPKiAg4kc5M20tbOwmf2M70cR9PEkOGftvAmKL4yvH2on2oe0mhjBTlBSSdsKuRL5aaRseZODXNISUQ0TJ0pvF9+fkPVJVIOso4VNE0j94TcBOPRdJ7KeDJY4eJ3IZ1WR2tPfjXAfgB+vz6ONEOmypnDIgzwdjLZ8uGLYLpohH5NEPj9m8uH6NN5JwLLWCDrqRvTTeH9aMOxTAC4pM7b94YKxX3FmFYkS+wKJprR6seLslqya7xvD9SI3tCIdLFm7Nc+nuaY12LT0cM3bL5oof7plXsBgXg3biJeHi2ay6pIKQCJDD5PJr7r+9d+sugfLtpsf6bLNv1u2/33dzy8c419cOA6vPOb5yrNWxY8uXexvLl3P1z4pd3vfm2vfm4sne3/x/A9X3/9w+f6z6/9vCvvQm7s+Gs0AAAAASUVORK5CYII=">
+      </i>
+      <span>Dribbble</span>
+    </button>
+    <button type="button" data-url="https://mobbin.com/" title="在新标签页打开 Mobbin" aria-label="Mobbin">
+      <i class="railIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2.56 17.85v-6.17c0-.39.14-.77.4-1.06L6.5 6.66c.29-.33.71-.51 1.15-.51h3.86v3.31l2.64-2.87c.26-.28.63-.44 1.01-.44h3.43v4.94h2.85v6.76h-5.2v-3.38l-2.67 2.94c-.26.28-.63.44-1.01.44H9.21v-3.38l-2.67 2.94c-.26.28-.63.44-1.01.44z"/>
+        </svg>
+        <img alt="" width="24" height="24" src="data:image/png;base64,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">
+      </i>
+      <span>Mobbin</span>
+    </button>
+    <button type="button" data-source="behance" aria-controls="gallery" aria-label="Behance">
+      <i class="railIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.08 6.38h4.1c4.05 0 4.03 5.23.05 5.23H3.08m4.36 0c4.68 0 4.66 6.01.01 6.01H3.08V6.38M14.97 6.6h4.47M13.43 13.68h7.5c0-2.47-1.53-4.11-3.68-4.11-2.28 0-3.87 1.82-3.87 4.21 0 3.84 4.67 5.43 6.97 2.67"/>
+        </svg>
+        <img alt="" width="24" height="24" src="data:image/svg+xml,%3Csvg%20fill%3D%22%23ffffff%22%20role%3D%22img%22%20viewBox%3D%220%200%2024%2024%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Ctitle%3EBehance%3C%2Ftitle%3E%3Cpath%20d%3D%22M16.969%2016.927a2.561%202.561%200%200%200%201.901.677%202.501%202.501%200%200%200%201.531-.475c.362-.235.636-.584.779-.99h2.585a5.091%205.091%200%200%201-1.9%202.896%205.292%205.292%200%200%201-3.091.88%205.839%205.839%200%200%201-2.284-.433%204.871%204.871%200%200%201-1.723-1.211%205.657%205.657%200%200%201-1.08-1.874%207.057%207.057%200%200%201-.383-2.393c-.005-.8.129-1.595.396-2.349a5.313%205.313%200%200%201%205.088-3.604%204.87%204.87%200%200%201%202.376.563c.661.362%201.231.87%201.668%201.485a6.2%206.2%200%200%201%20.943%202.133c.194.821.263%201.666.205%202.508h-7.699c-.063.79.184%201.574.688%202.187ZM6.947%204.084a8.065%208.065%200%200%201%201.928.198%204.29%204.29%200%200%201%201.49.638c.418.303.748.711.958%201.182.241.579.357%201.203.341%201.83a3.506%203.506%200%200%201-.506%201.961%203.726%203.726%200%200%201-1.503%201.287%203.588%203.588%200%200%201%202.027%201.437c.464.747.697%201.615.67%202.494a4.593%204.593%200%200%201-.423%202.032%203.945%203.945%200%200%201-1.163%201.413%205.114%205.114%200%200%201-1.683.807%207.135%207.135%200%200%201-1.928.259H0V4.084h6.947Zm-.235%2012.9c.308.004.616-.029.916-.099a2.18%202.18%200%200%200%20.766-.332c.228-.158.411-.371.534-.619.142-.317.208-.663.191-1.009a2.08%202.08%200%200%200-.642-1.715%202.618%202.618%200%200%200-1.696-.505h-3.54v4.279h3.471Zm13.635-5.967a2.13%202.13%200%200%200-1.654-.619%202.336%202.336%200%200%200-1.163.259%202.474%202.474%200%200%200-.738.62%202.359%202.359%200%200%200-.396.792c-.074.239-.12.485-.137.734h4.769a3.239%203.239%200%200%200-.679-1.785l-.002-.001Zm-13.813-.648a2.254%202.254%200%200%200%201.423-.433c.399-.355.607-.88.56-1.413a1.916%201.916%200%200%200-.178-.891%201.298%201.298%200%200%200-.495-.533%201.851%201.851%200%200%200-.711-.274%203.966%203.966%200%200%200-.835-.073H3.241v3.631h3.293v-.014ZM21.62%205.122h-5.976v1.527h5.976V5.122Z%22%2F%3E%3C%2Fsvg%3E">
+      </i>
+      <span>Behance</span>
+    </button>
+    <button type="button" data-source="layers" aria-controls="gallery" aria-label="Layers">
+      <i class="railIcon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10.95 3.59a2.4 2.4 0 0 1 2.1 0l7.09 3.44c.86.42.86 1.45 0 1.87l-7.09 3.44a2.4 2.4 0 0 1-2.1 0L3.86 8.9c-.86-.42-.86-1.45 0-1.87z"/>
+          <path d="m3.42 12.53 7.53 3.65a2.4 2.4 0 0 0 2.1 0l7.53-3.65M3.42 16.52l7.53 3.65a2.4 2.4 0 0 0 2.1 0l7.53-3.65"/>
+        </svg>
+        <img alt="" width="24" height="24" src="data:image/png;base64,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">
+      </i>
+      <span>Layers</span>
+    </button>
+  </div>
+  <button id="queueToggle" aria-label="任务队列" aria-controls="queuePage">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="m6.5 9 1.2 1.2L10 7.7M13 9h4.5M7 15h2m4 0h4.5"/></svg>
+    <span>任务队列</span><b id="pending" hidden></b>
+  </button>
+  <button id="railToggle" type="button" aria-label="展开侧栏" aria-expanded="false" aria-controls="sourceMenu">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2.9" y="3.85" width="18.2" height="16.3" rx="4"/>
+      <path d="M9 4.2v15.6"/>
+      <path class="chevron" d="m16.3 9.4-2.6 2.6 2.6 2.6"/>
+    </svg>
+    <span>展开侧栏</span>
+  </button>
+</nav>
+
+<header id="galleryHeader">
+  <div class="searchRow">
+  <form class="search" role="search">
+    <input id="query" aria-label="搜索笔记或作者" type="search" value="" placeholder="搜索笔记或作者" autocomplete="off">
+    <button id="clearText" type="button" aria-label="清空搜索"><svg><use href="#close"/></svg></button>
+    <button class="submit" aria-label="搜索" type="submit"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMiIgaGVpZ2h0PSIzMiIgZmlsbD0ibm9uZSIgdmlld0JveD0iMCAwIDMyIDMyIj48Y2lyY2xlIGN4PSIxNiIgY3k9IjE2IiByPSIxNiIgZmlsbD0iIzAwMCIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xNS42MjUgOS4yNWE2LjM3NSA2LjM3NSAwIDAgMSA0Ljk2IDEwLjM4bDIuMjY3IDIuMjY4YS42NzUuNjc1IDAgMCAxLS45NTQuOTU0bC0yLjI2OC0yLjI2N0E2LjM3NSA2LjM3NSAwIDEgMSAxNS42MjUgOS4yNW0wIDExLjRhNS4wMjUgNS4wMjUgMCAxIDAgMC0xMC4wNSA1LjAyNSA1LjAyNSAwIDAgMCAwIDEwLjA1Ii8+PC9zdmc+" alt=""></button>
+  </form>
+  <button id="newJob" class="newSearch" aria-haspopup="dialog" aria-controls="createDialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>新建搜索</button>
+  </div>
+  <div class="toolbar">
+    <nav class="filters" aria-label="筛选设计主题"></nav>
+    <div class="stats">
+      <span id="count" role="status"></span>
+      <div class="switch" role="group" aria-label="图片大小">
+        <button type="button" aria-label="紧凑视图" title="紧凑视图" aria-pressed="true"><span class="gridicon" aria-hidden="true"></span></button>
+        <button type="button" aria-label="大图视图" title="大图视图" aria-pressed="false"><span class="gridicon big" aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="library">
+  <button id="scope" hidden title="清除任务筛选"></button>
+  <p id="notice" role="status" hidden></p>
+  <section id="gallery" aria-label="手机端集卡设计参考"></section>
+  <div id="empty" hidden><p>没有匹配的笔记</p><button id="reset">查看全部</button></div>
+</main>
+<main id="queuePage" aria-labelledby="queueTitle" hidden>
+  <div class="queueTop">
+    <h1 id="queueTitle">任务队列</h1>
+    <span id="connection" role="status">连接中</span>
+    <button id="createJob" class="newSearch" aria-haspopup="dialog" aria-controls="createDialog"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v14M3 10h14"/></svg>新建搜索</button>
+  </div>
+  <div class="queueFilters">
+    <div class="picker" id="statusFilter"></div>
+    <div class="picker" id="platformFilter"></div>
+    <button id="clearFilters" hidden>重置</button>
+    <span id="jobCount" role="status"></span>
+  </div>
+  <p id="queueError" role="alert" hidden></p>
+  <div class="tableScroll">
+    <table id="jobs" aria-label="搜索任务与平台进度">
+      <thead><tr>
+        <th scope="col">业务关键词</th>
+        <th scope="col">素材</th>
+        <th scope="col">搜索平台</th>
+        <th scope="col">任务状态</th>
+        <th scope="col">素材进度</th>
+        <th scope="col">操作</th>
+      </tr></thead>
+    </table>
+  </div>
+  <div id="noJobs" hidden>
+    <svg viewBox="0 0 80 72" aria-hidden="true">
+      <rect x="24" y="9" width="40" height="51" rx="7" transform="rotate(13 44 34.5)" fill="#f4f4f4" stroke="#e4e4e4"/>
+      <rect x="14" y="10" width="44" height="54" rx="8" fill="white" stroke="#cdcdcd"/>
+      <path d="M24 23h13M24 34h23M24 44h14" stroke="#ccc" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="55" cy="52" r="13" fill="#ffeff1" stroke="white" stroke-width="3"/>
+      <path d="m50 52 3 3 6-6" stroke="#ff2442" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>
+    <p>暂无搜索任务</p>
+  </div>
+</main>
+<div id="jobTip" role="tooltip" hidden></div>
+<template id="card">
+  <article>
+    <a class="preview" target="_blank" rel="noopener noreferrer" aria-haspopup="dialog"><img alt=""></a>
+    <div class="footer">
+      <h2><a target="_blank" rel="noopener noreferrer"></a></h2>
+      <div class="line">
+        <a class="author" target="_blank" rel="noopener noreferrer"><img alt=""><div><div class="name"></div><div class="date"></div></div></a>
+        <button class="likes" aria-pressed="false"><svg><use href="#like_b"/></svg><span></span></button>
+      </div>
+      <div class="tags" role="group" aria-label="设计标签"></div>
+      <div class="materialRow">
+        <button class="originLink" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m7 9 1.3 1.3L11 7.6M14 9h3M7 15h3m4 0h3"/></svg>
+          <span></span>
+        </button>
+        <button class="manageNote" title="查看任务、编辑标签或删除素材" aria-label="管理素材" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
+        </button>
+      </div>
+    </div>
+  </article>
+</template>
+<dialog aria-label="笔记图片">
+  <button class="close" id="dismiss" autofocus aria-label="关闭" title="关闭 (Esc)"><svg><use href="#close"/></svg></button>
+  <div class="panel">
+    <div id="stage">
+      <img id="full" alt="" draggable="false" role="button" tabindex="0" aria-label="放大图片" aria-haspopup="dialog">
+      <button class="nav" id="prev" aria-label="上一张" title="上一张 (←)"><span><svg><use href="#arrow_left"/></svg></span></button>
+      <button class="nav" id="next" aria-label="下一张" title="下一张 (→)"><span><svg><use href="#arrow_left"/></svg></span></button>
+      <div class="dots" aria-label="图片分页"></div>
+      <span id="counter" aria-live="polite"></span>
+    </div>
+    <aside class="info">
+      <div class="by">
+        <a class="author" target="_blank" rel="noopener noreferrer"><img alt=""><div class="name"></div></a>
+        <button id="managePreview" class="manageNote" title="查看任务、编辑标签或删除素材" aria-label="管理当前素材" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+        <a id="source" class="source" target="_blank" rel="noopener noreferrer">查看原帖</a>
+      </div>
+      <div class="film" aria-label="本篇组图"></div>
+    </aside>
+  </div>
+</dialog>
+<dialog id="lightbox" aria-label="大图预览">
+  <img id="photo" draggable="false" alt="">
+  <button class="close" id="exitPreview" autofocus aria-label="退出大图"><svg><use href="#close_b"/></svg></button>
+  <div class="tools" role="group" aria-label="图片工具">
+    <button class="page" id="backImage" aria-label="上一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"></path></svg></button>
+    <output id="position"></output>
+    <button class="page" id="forwardImage" aria-label="下一张"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"></path></svg></button>
+    <span class="rule"></span>
+    <button id="smaller" aria-label="缩小"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.3301 12.9001C11.5889 12.9001 11.4293 12.9001 11.9264 12.9001C12.4234 12.9001 12.1238 12.9001 12.3568 12.9001H12.9016H15.1C15.5971 12.9001 16 12.4972 16 12.0001C16 11.503 15.5971 11.1001 15.1 11.1001H12.9016H12.5779C12.3385 11.1001 12.4234 11.1001 11.9264 11.1001C11.4293 11.1001 11.2716 11.1001 11.5 11.1001H11.1016H8.9C8.40294 11.1001 8 11.503 8 12.0001C8 12.4972 8.40294 12.9001 8.9 12.9001H11.1016H11.3301Z" fill="currentColor"></path>
+<path d="M18.4388 19.6516C16.6991 21.117 14.4527 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 14.422 21.139 16.6429 19.7063 18.3733L22.3134 21.0322C22.6614 21.3871 22.6558 21.9569 22.3009 22.3049C21.946 22.6529 21.3762 22.6473 21.0282 22.2924L18.4388 19.6516ZM3.8 12C3.8 16.5287 7.47126 20.2 12 20.2C16.5287 20.2 20.2 16.5287 20.2 12C20.2 7.47126 16.5287 3.8 12 3.8C7.47126 3.8 3.8 7.47126 3.8 12Z" fill="currentColor"></path>
+</svg></button>
+    <output id="percent"></output>
+    <button id="larger" aria-label="放大"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.1016 15.1C11.1016 15.5971 11.5045 16 12.0016 16C12.4986 16 12.9016 15.5971 12.9016 15.1V12.9001H15.1C15.5971 12.9001 16 12.4972 16 12.0001C16 11.503 15.5971 11.1001 15.1 11.1001H12.9016V8.9C12.9016 8.40294 12.4986 8 12.0016 8C11.5045 8 11.1016 8.40294 11.1016 8.9V11.1001H8.9C8.40294 11.1001 8 11.503 8 12.0001C8 12.4972 8.40294 12.9001 8.9 12.9001H11.1016V15.1Z" fill="currentColor"></path>
+<path d="M18.4388 19.6516C16.6991 21.117 14.4527 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 14.422 21.139 16.6429 19.7063 18.3733L22.3134 21.0322C22.6614 21.3871 22.6558 21.9569 22.3009 22.3049C21.946 22.6529 21.3762 22.6473 21.0282 22.2924L18.4388 19.6516ZM3.8 12C3.8 16.5287 7.47126 20.2 12 20.2C16.5287 20.2 20.2 16.5287 20.2 12C20.2 7.47126 16.5287 3.8 12 3.8C7.47126 3.8 3.8 7.47126 3.8 12Z" fill="currentColor"></path>
+</svg></button>
+    <button id="actual" aria-label="原始尺寸"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M2.50366 6.32646C2.50366 4.21055 4.26211 2.5 6.42538 2.5H7.90366C8.40072 2.5 8.80366 2.90294 8.80366 3.4C8.80366 3.89706 8.40072 4.3 7.90366 4.3L6.42538 4.3C5.26029 4.3 4.30366 5.23236 4.30366 6.32646L4.30366 7.9C4.30366 8.39706 3.90072 8.8 3.40366 8.8C2.90661 8.8 2.50366 8.39706 2.50366 7.9V6.32646Z" fill="currentColor"></path>
+<path d="M17.5784 2.5C19.7417 2.5 21.5001 4.21055 21.5001 6.32647V7.9C21.5001 8.39706 21.0972 8.8 20.6001 8.8C20.1031 8.8 19.7001 8.39706 19.7001 7.9V6.32647C19.7001 5.23236 18.7435 4.3 17.5784 4.3H16.1001C15.6031 4.3 15.2001 3.89706 15.2001 3.4C15.2001 2.90294 15.6031 2.5 16.1001 2.5H17.5784Z" fill="currentColor"></path>
+<path d="M21.5001 17.6774C21.5001 19.7934 19.7417 21.5039 17.5784 21.5039H16.1001C15.6031 21.5039 15.2001 21.101 15.2001 20.6039C15.2001 20.1068 15.6031 19.7039 16.1001 19.7039H17.5784C18.7435 19.7039 19.7001 18.7715 19.7001 17.6774V16.1039C19.7001 15.6068 20.1031 15.2039 20.6001 15.2039C21.0972 15.2039 21.5001 15.6068 21.5001 16.1039V17.6774Z" fill="currentColor"></path>
+<path d="M2.50386 17.5824C2.50386 19.7457 4.21441 21.5041 6.33032 21.5041H7.90386C8.40091 21.5041 8.80386 21.1012 8.80386 20.6041C8.80386 20.107 8.40091 19.7041 7.90386 19.7041H6.33032C5.23622 19.7041 4.30386 18.7475 4.30386 17.5824L4.30386 16.1041C4.30386 15.607 3.90091 15.2041 3.40386 15.2041C2.9068 15.2041 2.50386 15.607 2.50386 16.1041L2.50386 17.5824Z" fill="currentColor"></path>
+<rect x="7.84" y="7.84" width="8.32" height="8.32" rx="2.04" stroke="white" stroke-opacity="0.84" stroke-width="1.68"></rect>
+</svg><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M8.46939 14.9188H9.65492V9H8.7115C8.67811 9.22548 8.60853 9.41432 8.50278 9.56652C8.39703 9.71872 8.26763 9.84132 8.11456 9.93433C7.9615 10.0273 7.78896 10.0922 7.59694 10.1288C7.40492 10.1654 7.20594 10.1809 7 10.1753V11.08H8.46939V14.9188Z" fill="currentColor"></path>
+<path d="M14.8145 14.9188H16V9H15.0566C15.0232 9.22548 14.9536 9.41432 14.8479 9.56652C14.7421 9.71872 14.6127 9.84132 14.4596 9.93433C14.3066 10.0273 14.134 10.0922 13.942 10.1288C13.75 10.1654 13.551 10.1809 13.3451 10.1753V11.08H14.8145V14.9188Z" fill="currentColor"></path>
+<path d="M11.6269 11.4081C12.0584 11.4081 12.4134 11.0583 12.4134 10.6268C12.4134 10.1953 12.0584 9.84555 11.6269 9.84555C11.1954 9.84555 10.8404 10.1953 10.8404 10.6268C10.8404 11.0583 11.1954 11.4081 11.6269 11.4081Z" fill="currentColor"></path>
+<path d="M11.6269 13.4374C11.1954 13.4374 10.8404 13.7872 10.8404 14.2187C10.8404 14.6502 11.1954 15 11.6269 15C12.0584 15 12.4134 14.6502 12.4134 14.2187C12.4134 13.7872 12.0584 13.4374 11.6269 13.4374Z" fill="currentColor"></path>
+<path d="M2.5 6.5C2.5 4.29086 4.29086 2.5 6.5 2.5H17.5C19.7091 2.5 21.5 4.29086 21.5 6.5V17.5C21.5 19.7091 19.7091 21.5 17.5 21.5H6.5C4.29086 21.5 2.5 19.7091 2.5 17.5V6.5ZM6.5 4.3C5.28497 4.3 4.3 5.28497 4.3 6.5V17.5C4.3 18.715 5.28497 19.7 6.5 19.7H17.5C18.715 19.7 19.7 18.715 19.7 17.5V6.5C19.7 5.28497 18.715 4.3 17.5 4.3H6.5Z" fill="currentColor"></path>
+</svg></button>
+    <span class="rule"></span>
+    <button id="rotate" aria-label="旋转"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M16.0468 4.79426C16.3501 4.99143 16.3501 5.43555 16.0468 5.63272L11.8733 8.34538C11.5407 8.56158 11.1008 8.32287 11.1008 7.92616V6.11348H10.9C7.53106 6.11348 4.8 8.84455 4.8 12.2135V13.6125C4.8 14.1096 4.39706 14.5125 3.9 14.5125C3.40294 14.5125 3 14.1096 3 13.6125V12.2135C3 7.85043 6.53695 4.31348 10.9 4.31348H11.1008V2.50082C11.1008 2.10411 11.5407 1.8654 11.8733 2.0816L16.0468 4.79426Z" fill="currentColor"></path>
+<path d="M9.77402 9.98348C8.66945 9.98348 7.77402 10.8789 7.77402 11.9835V19.9999C7.77402 21.1045 8.66945 21.9999 9.77402 21.9999H19.0024C20.1069 21.9999 21.0024 21.1045 21.0024 19.9999V11.9835C21.0024 10.8789 20.1069 9.98348 19.0024 9.98348H9.77402ZM19.0024 11.7835C19.1128 11.7835 19.2024 11.873 19.2024 11.9835V19.9999C19.2024 20.1103 19.1128 20.1999 19.0024 20.1999H9.77402C9.66356 20.1999 9.57402 20.1103 9.57402 19.9999V11.9835C9.57402 11.873 9.66356 11.7835 9.77402 11.7835H19.0024Z" fill="currentColor"></path>
+</svg></button>
+    <a id="saveImage" download aria-label="下载"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M11.4258 13.7839C11.7633 14.0727 12.2606 14.0719 12.5972 13.7822L16.0868 10.7786C16.4637 10.4542 16.5066 9.88529 16.1825 9.50792L16.0967 9.42057C15.7651 9.12596 15.2589 9.11468 14.9133 9.41206L12.901 11.1446L12.9001 3.90107L12.8931 3.78805C12.8375 3.34375 12.4589 3 12.0001 3C11.503 3 11.1001 3.40342 11.1001 3.90107L11.101 11.1356L9.08478 9.41033C8.70691 9.08702 8.1388 9.13162 7.81588 9.50994C7.49295 9.88826 7.5375 10.457 7.91536 10.7804L11.4258 13.7839ZM4.41925 11.6C4.41925 11.1029 4.01202 10.7 3.50967 10.7C3.00733 10.7 2.6001 11.1029 2.6001 11.6V16.1C2.6001 18.8062 4.81724 21 7.55223 21H16.648C19.383 21 21.6001 18.8062 21.6001 16.1V11.6C21.6001 11.1029 21.1929 10.7 20.6905 10.7C20.1882 10.7 19.781 11.1029 19.781 11.6V16.1C19.781 17.8121 18.3783 19.2 16.648 19.2H7.55223C5.82193 19.2 4.41925 17.8121 4.41925 16.1V11.6Z" fill="currentColor">
+</path></svg></a>
+  </div>
+</dialog>
+
+
+<dialog id="createDialog" aria-labelledby="createTitle">
+  <form class="drawer" id="jobForm">
+    <div class="drawerTop">
+      <h2 id="createTitle">新建搜索</h2>
+      <button type="button" id="queueClose" aria-label="关闭新建搜索"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    </div>
+    <div id="queueBody">
+      <label for="keyword">业务关键词</label>
+      <div class="keywordBox">
+        <textarea id="keyword" maxlength="160" placeholder="例如，买两杯饮品抽碎片，集齐拼图兑换礼品" required autofocus></textarea>
+        <span id="length">0 / 160</span>
+      </div>
+      <fieldset><legend>搜索平台</legend><div id="platforms"></div></fieldset>
+      <div class="configRow">
+        <div><label for="engineButton">搜索引擎</label><div class="picker" id="engine"></div></div>
+        <div><label for="limitButton">每个平台的素材数</label><div class="picker" id="limit"></div></div>
+      </div>
+      <div class="configRow" id="codexOptions" role="group" aria-label="Codex 配置">
+        <div><label for="modelButton">模型</label><div class="picker" id="model"></div></div>
+        <div><label for="effortButton">思考强度</label><div class="picker" id="effort"></div></div>
+      </div>
+      <div id="modelNotice" role="status" hidden>暂时无法读取模型列表 <button type="button" id="retryModels">重试</button></div>
+    </div>
+    <p id="jobError" role="alert" hidden></p>
+    <div class="runRow">
+      <button type="button" id="cancelCreate">取消</button>
+      <button class="run" type="submit" disabled>加入队列</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="materialDialog" aria-labelledby="materialTitle">
+  <form id="materialForm">
+    <div class="materialHead">
+      <img id="materialCover" alt="">
+      <div><h2 id="materialTitle">管理素材</h2><p id="materialName"></p></div>
+      <button id="materialClose" type="button" aria-label="关闭素材管理"><svg><use href="#close"/></svg></button>
+    </div>
+    <div id="materialBody">
+      <h3>来源任务</h3>
+      <div id="origins"></div>
+      <label for="tagInput">素材标签</label>
+      <div class="tagField">
+        <div id="tagList"></div>
+        <input id="tagInput" autocomplete="off" maxlength="20" placeholder="输入标签">
+        <button type="button" id="addTag">添加</button>
+      </div>
+      <div id="suggestTags"></div>
+    </div>
+    <div id="deleteWarning" hidden>
+      <h3>从共享图库删除这条素材？</h3>
+      <p>所有人都将无法在图库和任务结果中看到它，后续搜索也会跳过它。此操作无法撤销，原帖不受影响。</p>
+    </div>
+    <p id="materialError" role="alert" hidden></p>
+    <div class="materialActions">
+      <button id="removeNote" type="button">删除素材</button>
+      <button id="cancelMaterial" type="button">取消</button>
+      <button id="saveMaterial" type="submit">保存标签</button>
+    </div>
+  </form>
+</dialog>
+<div id="materialNotice" role="status" hidden></div>
+<script src="/gallery.js"></script>
+<script src="/materials.js"></script>
+<script src="/tasks.js"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "design-search",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "scripts": {
+    "start": "node server/main.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "check:codex": "node scripts/check-codex.mjs && node scripts/check-interrupt.mjs",
+    "format": "prettier --write --single-quote --print-width 106 \"server/*.{js,mjs}\" \"scripts/*.mjs\" \"tests/*.mjs\" \"public/*.{js,css}\""
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0",
+    "prettier": "^3.10.3"
+  }
+}

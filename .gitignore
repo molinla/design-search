@@ -1,0 +1,10 @@
+node_modules/
+data/
+seed/
+*.sqlite
+*.sqlite-*
+.DS_Store
+*.log
+.env
+.env.*
+!.node-version
